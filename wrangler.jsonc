@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thegamblinglicense",
+  "compatibility_date": "2026-12-01",
+  // Static site only: Workers serves the Astro build output, no Worker script needed.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": true }
+  // Custom domain: once thegamblinglicense.com is a zone in this Cloudflare account, add
+  // "routes": [
+  //   { "pattern": "thegamblinglicense.com", "custom_domain": true },
+  //   { "pattern": "www.thegamblinglicense.com", "custom_domain": true }
+  // ]
+}

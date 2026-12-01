@@ -22,6 +22,31 @@ npm run build    # static output in dist/
 
 To add a jurisdiction, add an object to `jurisdictions.ts`; its page, table row, market page entry, regulator entry and finder entry are generated automatically.
 
+## Deployment (Cloudflare Workers)
+
+The site is served as static assets by a Cloudflare Worker (`wrangler.jsonc`, no Worker script).
+CI/CD is in `.github/workflows/deploy.yml`:
+
+| Event | What runs |
+|---|---|
+| Pull request | Build, `wrangler deploy --dry-run`, preview version with alias `pr-<number>` |
+| Push to `main` | Build, then `wrangler deploy` to production |
+| Manual (`workflow_dispatch`) | Same as push to `main` |
+
+Required GitHub repository secrets (Settings → Secrets and variables → Actions):
+
+- `CLOUDFLARE_API_TOKEN` — API token created from the **Edit Cloudflare Workers** template
+- `CLOUDFLARE_ACCOUNT_ID` — shown on the Workers & Pages overview in the Cloudflare dashboard
+
+Manual deploy from a machine logged in with `npx wrangler login`:
+
+```bash
+npm run deploy
+```
+
+To serve the site on `thegamblinglicense.com`, add the domain as a zone in the same Cloudflare
+account and uncomment `routes` in `wrangler.jsonc`.
+
 ## Before launch
 
 - Replace placeholders in `src/data/site.ts` (email, messengers, legal entity, address).
