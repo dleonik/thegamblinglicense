@@ -6,16 +6,16 @@ import { markets } from '../data/markets';
 ---
 <Base title="Gambling regulators directory" description="Directory of online gambling regulators: MGA, UKGC, Curaçao Gaming Authority, Kahnawà:ke, Isle of Man GSC, Spelinspektionen, GGL, KSA, AGCO, DGE, PAGCOR, GCGRA and more.">
   <section class="page-head">
-    <div class="container">
-      <div class="breadcrumbs"><a href="/">Home</a> / Regulators</div>
+    <div class="wrap">
+      <div class="breadcrumbs"><a href="/">Home</a> <span aria-hidden="true">/</span> Regulators</div>
       <h1>Gambling regulators</h1>
       <p class="lead">The authorities that issue online gambling licences in the jurisdictions we cover, with their legal basis and official websites.</p>
     </div>
   </section>
   {markets.map((m) => (
     <section class="section tight">
-      <div class="container">
-        <h2 style="font-size:1.5rem">{m.name}</h2>
+      <div class="wrap">
+        <h2 style="font-size:clamp(22px,1vw + 16px,28px);margin-bottom:var(--s-5)">{m.name}</h2>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Regulator</th><th>Jurisdiction</th><th>Legal basis</th><th>Status</th><th>Website</th></tr></thead>
@@ -23,10 +23,10 @@ import { markets } from '../data/markets';
               {jurisdictions.filter((j) => j.market === m.id).map((j) => (
                 <tr>
                   <td><strong>{j.regulator.name}</strong>{j.regulator.abbr && <span class="muted"> ({j.regulator.abbr})</span>}</td>
-                  <td class="name"><a href={`/jurisdictions/${j.slug}/`}>{j.flag} {j.name}</a></td>
+                  <td class="name"><a href={`/jurisdictions/${j.slug}/`}><span class="cc">{j.code}</span>{j.name}</a></td>
                   <td class="small">{j.law}</td>
                   <td><span class={`badge status-${j.status}`}>{statusLabel[j.status]}</span></td>
-                  <td class="small"><a href={j.regulator.url} rel="noopener" target="_blank">{new URL(j.regulator.url).hostname.replace('www.', '')} ↗</a></td>
+                  <td class="small"><a href={j.regulator.url} rel="noopener" target="_blank">{new URL(j.regulator.url).hostname.replace('www.', '')}</a></td>
                 </tr>
               ))}
             </tbody>
@@ -35,5 +35,5 @@ import { markets } from '../data/markets';
       </div>
     </section>
   ))}
-  <section class="section"><div class="container"><CtaBand /></div></section>
+  <section class="section"><div class="wrap"><CtaBand /></div></section>
 </Base>

@@ -1,24 +1,27 @@
 ---
 import type { Jurisdiction } from '../data/types';
 import { statusLabel, headlineFee } from '../data/jurisdictions';
+import Icon from './Icon.astro';
 
 interface Props { j: Jurisdiction }
 const { j } = Astro.props;
-const headline = headlineFee(j);
+const fee = headlineFee(j);
 ---
 <a href={`/jurisdictions/${j.slug}/`} class="card j-card">
   <div class="top">
-    <span class="flag" aria-hidden="true">{j.flag}</span>
+    <span class="cc cc-lg">{j.code}</span>
     <div>
       <h3>{j.name}</h3>
-      <div class="reg">{j.regulator.abbr ?? j.regulator.name}</div>
+      <div class="reg">{j.regulator.abbr ?? j.regulator.name} · {j.tier}</div>
     </div>
   </div>
   <div class="meta">
     <span class={`badge status-${j.status}`}>{statusLabel[j.status]}</span>
-    <span class="badge tier">{j.tier}</span>
     <span class="badge">{j.model === 'multi-market' ? 'Multi-market' : 'Domestic only'}</span>
   </div>
-  <p class="small muted" style="margin:6px 0 0">{j.bestFor}</p>
-  {headline && <div class="fee"><strong>{headline.label}:</strong> {headline.value}</div>}
+  <p>{j.bestFor}</p>
+  <div class="fee">
+    <span><span class="label">{fee.label}</span><br /><strong>{fee.value}</strong></span>
+    <Icon name="arrow-right" class="arrow" />
+  </div>
 </a>

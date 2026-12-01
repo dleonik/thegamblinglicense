@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import JurisdictionCard from '../../components/JurisdictionCard.astro';
 import { markets } from '../../data/markets';
@@ -15,17 +16,17 @@ const items = jurisdictions.filter((j) => j.market === m.id);
 ---
 <Base title={`${m.name} — gambling licences`} description={`${m.name}: regulators, licence types, fees and requirements compared. ${m.intro}`}>
   <section class="page-head">
-    <div class="container">
-      <div class="breadcrumbs"><a href="/">Home</a> / <a href="/markets/">Markets</a> / {m.short}</div>
+    <div class="wrap">
+      <div class="breadcrumbs"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/markets/">Markets</a> <span aria-hidden="true">/</span> {m.short}</div>
       <h1>{m.name}</h1>
       <p class="lead">{m.intro}</p>
-      <div class="callout" style="max-width:860px"><strong>How to use these licences:</strong> {m.logic}</div>
+      <div class="callout" role="note" style="max-width:860px;margin:var(--s-6) 0 0"><Icon name="info" /><p><strong>How to use these licences.</strong> {m.logic}</p></div>
     </div>
   </section>
 
   <section class="section tight">
-    <div class="container">
-      <h2>Requirements compared</h2>
+    <div class="wrap">
+      <h2 style="margin-bottom:var(--s-6)">Requirements compared.</h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -34,7 +35,7 @@ const items = jurisdictions.filter((j) => j.market === m.id);
           <tbody>
             {items.map((j) => (
               <tr>
-                <td class="name"><a href={`/jurisdictions/${j.slug}/`}>{j.flag} {j.name}</a><br /><span class="small muted">{j.regulator.abbr ?? j.regulator.name}</span></td>
+                <td class="name"><a href={`/jurisdictions/${j.slug}/`}><span class="cc">{j.code}</span>{j.name}</a><br /><span class="small muted">{j.regulator.abbr ?? j.regulator.name}</span></td>
                 <td class="nowrap">{headlineFee(j).value}<br /><span class="small muted">{headlineFee(j).label}</span></td>
                 <td class="small">{j.tax}</td>
                 <td class="small">{j.requirements.entity}</td>
@@ -49,11 +50,11 @@ const items = jurisdictions.filter((j) => j.market === m.id);
   </section>
 
   <section class="section tight">
-    <div class="container">
-      <h2>Jurisdictions</h2>
+    <div class="wrap">
+      <h2 style="margin-bottom:var(--s-6)">Jurisdictions.</h2>
       <div class="grid grid-3">{items.map((j) => <JurisdictionCard j={j} />)}</div>
     </div>
   </section>
 
-  <section class="section"><div class="container"><CtaBand /></div></section>
+  <section class="section"><div class="wrap"><CtaBand /></div></section>
 </Base>

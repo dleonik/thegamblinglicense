@@ -1,34 +1,43 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { markets } from '../../data/markets';
 import { jurisdictions, statusLabel } from '../../data/jurisdictions';
 ---
 <Base title="Gambling licences by market" description="Online gambling licensing structured by market: offshore licences, European hubs, European national markets, the Americas, Asia and the Middle East.">
   <section class="page-head">
-    <div class="container">
-      <div class="breadcrumbs"><a href="/">Home</a> / Markets</div>
-      <h1>Gambling licences by market</h1>
-      <p class="lead">Where your players are decides which licence you need. We group jurisdictions into five markets, each with its own logic of cost, recognition and market access.</p>
+    <div class="wrap" data-enter>
+      <div class="breadcrumbs"><a href="/">Home</a> <span aria-hidden="true">/</span> Markets</div>
+      <h1>Gambling licences by market.</h1>
+      <p class="lead">Where your players are decides which licence you need. We group {jurisdictions.length} jurisdictions into five markets, each with its own logic of cost, recognition and market access.</p>
     </div>
   </section>
+
   <section class="section">
-    <div class="container" style="display:grid;gap:28px">
-      {markets.map((m) => {
-        const items = jurisdictions.filter((j) => j.market === m.id);
-        return (
-          <div class="card" style="padding:32px">
-            <div class="eyebrow">{items.length} jurisdictions</div>
-            <h2 style="font-size:1.7rem"><a href={`/markets/${m.id}/`} style="text-decoration:none">{m.name}</a></h2>
-            <p>{m.intro}</p>
-            <p class="muted small">{m.logic}</p>
-            <div class="meta">
-              {items.map((j) => <a href={`/jurisdictions/${j.slug}/`} class="badge" style="text-decoration:none">{j.flag} {j.name} · {statusLabel[j.status]}</a>)}
-            </div>
-          </div>
-        );
-      })}
+    <div class="wrap">
+      <div class="index">
+        {markets.map((m, i) => {
+          const items = jurisdictions.filter((j) => j.market === m.id);
+          return (
+            <a href={`/markets/${m.id}/`} class="index-row">
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{m.name}</h3>
+                <p class="label" style="margin-top:8px">{items.length} jurisdictions</p>
+              </div>
+              <div class="codes">
+                <p>{m.intro}</p>
+                <p class="muted">{m.logic}</p>
+                <div class="meta">{items.map((j) => <span class={`badge status-${j.status}`}>{j.name.replace(/ \(.*\)/, '')} · {statusLabel[j.status]}</span>)}</div>
+              </div>
+              <Icon name="arrow-right" class="arrow" />
+            </a>
+          );
+        })}
+      </div>
     </div>
   </section>
-  <section class="section"><div class="container"><CtaBand /></div></section>
+
+  <section class="section flush-top"><div class="wrap"><CtaBand /></div></section>
 </Base>

@@ -1,37 +1,38 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import { jurisdictions } from '../data/jurisdictions';
 import { site } from '../data/site';
 ---
 <Base title="Free licensing consultation" description="Tell us about your project and get a recommended gambling licence route with timeline and cost range.">
   <section class="page-head">
-    <div class="container">
-      <div class="breadcrumbs"><a href="/">Home</a> / Contact</div>
+    <div class="wrap">
+      <div class="breadcrumbs"><a href="/">Home</a> <span aria-hidden="true">/</span> Contact</div>
       <h1>Free licensing consultation</h1>
       <p class="lead">Answer a few questions and we will come back with a recommended licence route, a realistic timeline and an all-in cost range.</p>
     </div>
   </section>
 
   <section class="section tight">
-    <div class="container grid grid-2" style="gap:48px;align-items:start">
-      <form class="form card" id="contact-form" style="padding:28px">
+    <div class="wrap grid grid-2" style="gap:var(--s-8);align-items:start">
+      <form class="form card" id="contact-form" style="padding:var(--s-6)" novalidate>
         <div class="row">
-          <label>Name<input name="name" required autocomplete="name" /></label>
-          <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
+          <label><span>Name <span class="req" aria-hidden="true">*</span></span><input name="name" required autocomplete="name" /></label>
+          <label><span>Work email <span class="req" aria-hidden="true">*</span></span><input name="email" type="email" required autocomplete="email" /></label>
         </div>
         <div class="row">
           <label>Company<input name="company" autocomplete="organization" /></label>
           <label>Telegram / WhatsApp (optional)<input name="messenger" /></label>
         </div>
         <div class="row">
-          <label>Business type
+          <label class="field">Business type
             <select name="type">
               <option>B2C operator (casino / betting)</option>
               <option>B2B supplier / platform</option>
               <option>Affiliate / other</option>
             </select>
           </label>
-          <label>Jurisdiction of interest
+          <label class="field">Jurisdiction of interest
             <select name="jurisdiction" id="jurisdiction">
               <option value="">Not sure yet</option>
               {jurisdictions.map((j) => <option value={j.slug}>{j.name}</option>)}
@@ -42,32 +43,32 @@ import { site } from '../data/site';
           <legend>Products</legend>
           <div class="checks">
             {['Casino', 'Live casino', 'Sports betting', 'Poker', 'Lottery / bingo', 'Crypto payments'].map((p) => (
-              <label><input type="checkbox" name="products" value={p} /> {p}</label>
+              <label class="check"><input type="checkbox" name="products" value={p} /> {p}</label>
             ))}
           </div>
         </fieldset>
         <label>Target countries<input name="markets" placeholder="e.g. Canada, Germany, LatAm" /></label>
         <div class="row">
-          <label>Planned launch
+          <label class="field">Planned launch
             <select name="launch"><option>Within 3 months</option><option>3–6 months</option><option>6–12 months</option><option>Just exploring</option></select>
           </label>
-          <label>Budget for licensing (year 1)
+          <label class="field">Licensing budget, year one
             <select name="budget"><option>Under €50k</option><option>€50k – €150k</option><option>€150k – €500k</option><option>Over €500k</option></select>
           </label>
         </div>
         <label>Anything else?<textarea name="message" placeholder="Current licence, platform provider, ownership structure…"></textarea></label>
-        <button class="btn btn-primary" type="submit" style="justify-content:center">Send request</button>
-        <p class="small muted" style="margin:0">Submitting opens your email client with the request pre-filled to {site.email}. We use your details only to respond to this enquiry.</p>
+        <button class="btn btn-primary" type="submit">Send the request <Icon name="arrow-right" /></button>
+        <p class="small muted" style="margin:0">Sending opens your email client with the request pre-filled to {site.email}. We use your details only to respond to this enquiry.</p>
       </form>
 
       <div>
-        <h2>What happens next</h2>
-        <ol style="padding-left:1.2em">
-          <li style="margin-bottom:10px">We review your answers and check the current position with the relevant regulators.</li>
-          <li style="margin-bottom:10px">A 30-minute call to clarify ownership, product and banking.</li>
-          <li style="margin-bottom:10px">You receive a written recommendation: licence route, timeline, regulator fees and our fee — separately.</li>
+        <h2 style="margin-bottom:var(--s-5)">What happens next.</h2>
+        <ol class="steps steps-1">
+          <li class="step"><h3>We review your answers</h3><p>And check the current position with the relevant regulators.</p></li>
+          <li class="step"><h3>A 30-minute call</h3><p>To clarify ownership, product and banking.</p></li>
+          <li class="step"><h3>A written recommendation</h3><p>Licence route, timeline, regulator fees and our fee, each on its own line.</p></li>
         </ol>
-        <div class="card" style="margin-top:24px">
+        <div class="card" style="margin-top:var(--s-6)">
           <h3>Direct contact</h3>
           <p style="margin:0">Email: <a href={`mailto:${site.email}`}>{site.email}</a></p>
           {site.telegram && <p style="margin:6px 0 0">Telegram: <a href={site.telegram}>{site.telegram}</a></p>}
@@ -84,6 +85,18 @@ import { site } from '../data/site';
     if (pre && sel.querySelector(`option[value="${CSS.escape(pre)}"]`)) sel.value = pre;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      form.querySelectorAll('.field-error').forEach((n) => n.remove());
+      const invalid = [...form.querySelectorAll('input[required]')].filter((i) => !i.checkValidity());
+      invalid.forEach((i) => {
+        i.setAttribute('aria-invalid', 'true');
+        const msg = document.createElement('span');
+        msg.className = 'field-error';
+        msg.id = `${i.name}-error`;
+        msg.textContent = i.type === 'email' && i.value ? 'Enter a valid email address, like name@company.com.' : 'This field is required.';
+        i.setAttribute('aria-describedby', msg.id);
+        i.after(msg);
+      });
+      if (invalid.length) { invalid[0].focus(); return; }
       const fd = new FormData(form);
       const lines = [];
       for (const [k, v] of fd.entries()) if (v) lines.push(`${k}: ${v}`);

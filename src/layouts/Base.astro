@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Icon from '../components/Icon.astro';
 import { site, nav } from '../data/site';
 import { markets } from '../data/markets';
 
@@ -13,50 +14,64 @@ const fullTitle = title === site.name ? `${site.name} — ${site.tagline}` : `${
 const canonical = new URL(path, Astro.site).toString();
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-radius="soft" data-buttons="solid">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f9f8" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
     <slot name="head" />
   </head>
   <body>
     <header class="site-header">
-      <div class="container">
-        <a href="/" class="logo"><img src="/favicon.svg" alt="" />{site.name}</a>
-        <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">☰</button>
-        <nav class="nav" id="main-nav">
+      <div class="wrap">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <a href="/" class="logo" aria-label={`${site.name} — home`}>
+          <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8" /></svg></span>
+          {site.name}
+        </a>
+        <nav class="nav" id="main-nav" aria-label="Main">
           {nav.map((item) => (
             <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
           ))}
         </nav>
-        <a href="/contact/" class="btn btn-primary btn-sm header-cta">Free consultation</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu">
+          <Icon name="menu" class="icon-open" />
+          <Icon name="close" class="icon-close" />
+        </button>
+        <a href="/contact/" class="btn btn-primary btn-sm header-cta">Book a consultation</a>
       </div>
     </header>
-    <main>
+
+    <main id="main">
       <slot />
     </main>
+
     <footer class="site-footer">
-      <div class="container">
-        <div class="cols">
+      <div class="wrap">
+        <div class="footer-cols">
           <div>
-            <a href="/" class="logo" style="color:#fff"><img src="/favicon.svg" alt="" />{site.name}</a>
-            <p style="margin-top:12px">{site.tagline} Licence strategy, applications and ongoing compliance for online casino, betting and B2B gaming companies.</p>
+            <a href="/" class="logo">
+              <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8" /></svg></span>
+              {site.name}
+            </a>
+            <p>Licence strategy, applications and ongoing compliance for online casino, betting and B2B gaming companies.</p>
             <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
           </div>
           <div>
-            <h4>Markets</h4>
+            <h2>Markets</h2>
             <ul>{markets.map((m) => <li><a href={`/markets/${m.id}/`}>{m.short}</a></li>)}</ul>
           </div>
           <div>
-            <h4>Guides</h4>
+            <h2>Guides</h2>
             <ul>
               <li><a href="/jurisdictions/">Compare jurisdictions</a></li>
               <li><a href="/licence-types/">Licence types</a></li>
@@ -65,16 +80,16 @@ const canonical = new URL(path, Astro.site).toString();
             </ul>
           </div>
           <div>
-            <h4>Company</h4>
+            <h2>Company</h2>
             <ul>
               <li><a href="/contact/">Contact</a></li>
               <li><a href="/disclaimer/">Disclaimer</a></li>
             </ul>
           </div>
         </div>
-        <div class="legal">
-          {site.companyLegal && <p>{site.companyLegal}{site.address && ` · ${site.address}`}</p>}
+        <div class="footer-legal">
           <p>
+            {site.companyLegal && <>{site.companyLegal}{site.address && ` · ${site.address}`}. </>}
             {site.name} is a consultancy, not a regulator, and does not operate gambling services. Information on this site is general,
             was last reviewed on {site.researchDate} and is not legal advice. 18+ · Gamble responsibly.
           </p>
@@ -82,13 +97,19 @@ const canonical = new URL(path, Astro.site).toString();
         </div>
       </div>
     </footer>
+
     <script>
-      const btn = document.querySelector('.menu-toggle');
+      const btn = document.querySelector<HTMLButtonElement>('.menu-toggle');
       const nav = document.getElementById('main-nav');
-      btn?.addEventListener('click', () => {
-        const open = nav?.classList.toggle('open');
-        btn.setAttribute('aria-expanded', String(!!open));
-      });
+      const setOpen = (open: boolean) => {
+        nav?.classList.toggle('open', open);
+        document.body.classList.toggle('menu-open', open);
+        btn?.setAttribute('aria-expanded', String(open));
+        btn?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      };
+      btn?.addEventListener('click', () => setOpen(!nav?.classList.contains('open')));
+      nav?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav?.classList.contains('open')) { setOpen(false); btn?.focus(); } });
     </script>
   </body>
 </html>

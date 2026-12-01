@@ -1,121 +1,152 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import JurisdictionCard from '../components/JurisdictionCard.astro';
 import LicenceFinder from '../components/LicenceFinder.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { jurisdictions } from '../data/jurisdictions';
+import { jurisdictions, headlineFee } from '../data/jurisdictions';
 import { markets } from '../data/markets';
 import { processSteps, services } from '../data/licenceTypes';
 import { site } from '../data/site';
 
-const regulatorsCount = new Set(jurisdictions.map((j) => j.regulator.name)).size;
-const featured = ['curacao', 'malta', 'kahnawake', 'isle-of-man', 'united-kingdom', 'ontario']
-  .map((s) => jurisdictions.find((j) => j.slug === s)!)
-  .filter(Boolean);
+const pick = (slugs: string[]) => slugs.map((s) => jurisdictions.find((j) => j.slug === s)!).filter(Boolean);
+const panel = pick(['curacao', 'kahnawake', 'malta', 'isle-of-man', 'united-kingdom']);
+const featured = pick(['curacao', 'malta', 'kahnawake', 'isle-of-man', 'united-kingdom', 'ontario']);
+const serviceIcons = ['compass', 'file-text', 'building', 'shield', 'chip', 'bank', 'refresh', 'globe'] as const;
 ---
-<Base title={site.name} description="Licence strategy, applications and compliance for online casinos, sportsbooks and B2B gaming suppliers. Compare 18 jurisdictions by cost, timeline and requirements.">
+<Base title={site.name} description="Licence strategy, applications and compliance for online casinos, sportsbooks and B2B gaming suppliers. Compare 18 jurisdictions by regulator fees, tax, timeline and requirements.">
   <section class="hero">
-    <div class="container">
-      <div class="eyebrow">Online gambling licensing consultancy</div>
-      <h1>The right gambling licence for your market — obtained, not just explained.</h1>
-      <p class="lead">We help online casinos, sportsbooks and B2B suppliers choose a jurisdiction, build the corporate and compliance set-up regulators expect, and take the application through to grant.</p>
-      <div class="actions">
-        <a href="/contact/" class="btn btn-accent">Book a free consultation</a>
-        <a href="/jurisdictions/" class="btn btn-ghost">Compare jurisdictions</a>
+    <div class="wrap hero-grid">
+      <div data-enter>
+        <span class="label"><span class="dot"></span>Gambling licensing consultancy</span>
+        <h1>Online gambling licences for casino and betting operators.</h1>
+        <p class="lead">We choose the jurisdiction with you, build the company and compliance set-up regulators expect, and take the application through to grant.</p>
+        <div class="btn-row">
+          <a href="/contact/" class="btn btn-primary">Book a consultation <Icon name="arrow-right" /></a>
+          <a href="/jurisdictions/" class="btn btn-secondary">Compare jurisdictions</a>
+        </div>
+        <p class="hero-fact"><Icon name="check" /> {jurisdictions.length} jurisdictions compared on fees, tax and timelines, each figure sourced and dated.</p>
       </div>
-      <div class="hero-stats">
-        <div><strong>{jurisdictions.length}</strong><span>jurisdictions analysed</span></div>
-        <div><strong>{regulatorsCount}</strong><span>regulators covered</span></div>
-        <div><strong>{markets.length}</strong><span>market groups</span></div>
-        <div><strong>B2C + B2B</strong><span>operator and supplier licences</span></div>
+      <div data-enter>
+        <div class="panel">
+          <div class="panel-head">
+            <strong>Regulator fees at a glance</strong>
+            <span class="label">Checked {site.researchDate}</span>
+          </div>
+          <table>
+            <thead><tr><th scope="col">Jurisdiction</th><th scope="col">Headline fee</th><th scope="col">Timeline</th></tr></thead>
+            <tbody>
+              {panel.map((j) => (
+                <tr>
+                  <td class="name"><a href={`/jurisdictions/${j.slug}/`}><span class="cc">{j.code}</span>{j.name.replace(/ \(.*\)/, '')}</a></td>
+                  <td class="nowrap">{headlineFee(j).value}</td>
+                  <td class="nowrap">{j.timelineMonths ? `${j.timelineMonths[0]}–${j.timelineMonths[1]} mo` : 'n/a'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div class="panel-foot">
+            <span class="label">Regulator fees only</span>
+            <a href="/jurisdictions/" class="link">All {jurisdictions.length} jurisdictions <Icon name="arrow-right" /></a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="section">
-    <div class="container">
-      <LicenceFinder />
-    </div>
+    <div class="wrap"><LicenceFinder /></div>
   </section>
 
-  <section class="section alt">
-    <div class="container">
-      <div class="eyebrow">Markets</div>
-      <h2>Licensing, structured by market</h2>
-      <p class="lead">A licence decides which players you may lawfully serve. Start from your target market, not from the cheapest licence.</p>
-      <div class="grid grid-3" style="margin-top:28px">
-        {markets.map((m) => {
+  <section class="section ground-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Five markets, five sets of rules. <span class="muted">Start from where your players are.</span></h2>
+        <p>A licence decides which players you may lawfully serve. The cheapest licence is rarely the right first step.</p>
+      </div>
+      <div class="index">
+        {markets.map((m, i) => {
           const items = jurisdictions.filter((j) => j.market === m.id);
           return (
-            <a href={`/markets/${m.id}/`} class="card">
+            <a href={`/markets/${m.id}/`} class="index-row">
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
               <h3>{m.name}</h3>
-              <p class="small muted">{m.intro}</p>
-              <div class="meta">{items.map((j) => <span class="badge">{j.flag} {j.name.replace(/ \(.*\)/, '')}</span>)}</div>
+              <div class="codes">
+                <p>{m.intro}</p>
+                <div class="meta">{items.map((j) => <span class="badge"><span class="cc">{j.code}</span>{j.name.replace(/ \(.*\)/, '')}</span>)}</div>
+              </div>
+              <Icon name="arrow-right" class="arrow" />
             </a>
           );
         })}
-        <a href="/jurisdictions/" class="card" style="background:var(--brand);color:#e8efe9;border-color:var(--brand)">
-          <h3 style="color:#fff">Side-by-side comparison</h3>
-          <p class="small" style="color:#c8d6cf">Fees, taxes, timelines, local-presence and capital requirements for every jurisdiction in one filterable table.</p>
-          <span class="btn btn-accent btn-sm" style="margin-top:8px">Open the table →</span>
-        </a>
       </div>
     </div>
   </section>
 
   <section class="section">
-    <div class="container">
-      <div class="eyebrow">Popular licences</div>
-      <h2>Most requested jurisdictions</h2>
-      <div class="grid grid-3" style="margin-top:24px">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Most requested jurisdictions.</h2>
+        <p>Status, licence model and the headline regulator fee for each. Open a card for the full requirements.</p>
+      </div>
+      <div class="grid grid-3">
         {featured.map((j) => <JurisdictionCard j={j} />)}
       </div>
     </div>
   </section>
 
-  <section class="section alt">
-    <div class="container">
-      <div class="eyebrow">Services</div>
-      <h2>Everything a licence application needs</h2>
-      <div class="grid grid-4" style="margin-top:24px">
-        {services.map((s) => (
-          <div class="card"><h3 style="font-size:1.05rem">{s.title}</h3><p class="small muted" style="margin:0">{s.text}</p></div>
+  <section class="section ground-card">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>From the first call to the licence grant.</h2>
+        <p>Every regulator has its own forms and pace. We run each step and tell you upfront what can slow it down.</p>
+      </div>
+      <ol class="steps">
+        {processSteps.map((s) => (
+          <li class="step">
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            <span class="dur"><Icon name="clock" /> {s.duration}</span>
+          </li>
+        ))}
+      </ol>
+      <p style="margin-top:var(--s-6)"><a href="/how-it-works/" class="link">Documents and risks in detail <Icon name="arrow-right" /></a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Everything an application needs, from one team.</h2>
+        <p>Licensing work touches corporate, compliance, technical and banking set-up. We cover all four.</p>
+      </div>
+      <div class="grid grid-4">
+        {services.map((s, i) => (
+          <div class="card">
+            <span class="icon-wrap"><Icon name={serviceIcons[i % serviceIcons.length]} /></span>
+            <h3>{s.title}</h3>
+            <p class="small">{s.text}</p>
+          </div>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="container">
-      <div class="grid grid-2" style="gap:48px;align-items:start">
-        <div>
-          <div class="eyebrow">Process</div>
-          <h2>From first call to licence grant</h2>
-          <p class="lead">Every regulator has its own forms and rhythm, but the path is the same. We run each step and tell you upfront what can slow it down.</p>
-          <a href="/how-it-works/" class="btn btn-ghost">How it works →</a>
-        </div>
-        <div class="steps">
-          {processSteps.slice(0, 4).map((s) => (
-            <div class="step"><div class="dur">{s.duration}</div><h3>{s.title}</h3><p class="small muted" style="margin:0">{s.text}</p></div>
-          ))}
-        </div>
+  <section class="section ground-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Guides you can check. <span class="muted">Sourced, dated and clear about risk.</span></h2>
+        <p>Every jurisdiction page lists its sources and the date of the last review.</p>
       </div>
-    </div>
-  </section>
-
-  <section class="section alt">
-    <div class="container">
-      <div class="eyebrow">Why our guides are different</div>
-      <h2>Sourced, dated and honest about risk</h2>
-      <div class="grid grid-3" style="margin-top:24px">
-        <div class="card"><h3>Regulator fees, shown separately</h3><p class="small muted" style="margin:0">Fees paid to the regulator are listed on their own, with a source, so you can check them yourself.</p></div>
-        <div class="card"><h3>Legal status up front</h3><p class="small muted" style="margin:0">Disputed, suspended or restricted regimes are flagged at the top of the page, not hidden in an FAQ.</p></div>
-        <div class="card"><h3>Every page is dated</h3><p class="small muted" style="margin:0">Each jurisdiction shows when it was last checked and whether the figures come from the regulator or secondary sources.</p></div>
+      <div class="grid grid-3">
+        <div class="card"><span class="icon-wrap"><Icon name="file-text" /></span><h3>Regulator fees, listed separately</h3><p class="small">Fees paid to the regulator stand on their own line with a source, so you can check them yourself.</p></div>
+        <div class="card"><span class="icon-wrap"><Icon name="alert" /></span><h3>Legal status at the top</h3><p class="small">Disputed, suspended and restricted regimes are flagged before anything else on the page.</p></div>
+        <div class="card"><span class="icon-wrap"><Icon name="calendar" /></span><h3>A review date on every page</h3><p class="small">Each page shows when it was checked and whether its figures come from the regulator.</p></div>
       </div>
     </div>
   </section>
 
   <section class="section">
-    <div class="container"><CtaBand /></div>
+    <div class="wrap"><CtaBand /></div>
   </section>
 </Base>

@@ -1,16 +1,18 @@
 ---
+import Icon from './Icon.astro';
+
 interface Props { title?: string; text?: string; jurisdiction?: string }
 const {
   title = 'Not sure which licence fits?',
-  text = 'Tell us your product, target countries and budget. We will reply with a recommended licence route, timeline and cost range.',
+  text = 'Tell us your product, target countries and budget. We reply with a recommended licence route, a timeline and a cost range.',
   jurisdiction,
 } = Astro.props;
 const href = jurisdiction ? `/contact/?jurisdiction=${encodeURIComponent(jurisdiction)}` : '/contact/';
 ---
-<div class="cta-band">
+<div class="cta">
   <div>
     <h2>{title}</h2>
-    <p class="muted" style="margin:0;max-width:640px">{text}</p>
+    <p>{text}</p>
   </div>
-  <a href={href} class="btn btn-primary">Book a free consultation →</a>
+  <a href={href} class="btn btn-primary">Book a consultation <Icon name="arrow-right" /></a>
 </div>

@@ -21,7 +21,8 @@ export interface Source {
 export interface Jurisdiction {
   slug: string;
   name: string;
-  flag: string;
+  /** short code shown as a badge (ISO country code, or province/state/regulator code) */
+  code: string;
   market: MarketId;
   tier: 'Tier 1' | 'Tier 2' | 'Offshore' | 'National';
   /** multi-market (.com) or point-of-consumption (domestic players only) */

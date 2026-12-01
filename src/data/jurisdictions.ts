@@ -15,7 +15,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'curacao',
     name: 'Curaçao',
-    flag: '🇨🇼',
+    code: 'CW',
     market: 'offshore',
     tier: 'Offshore',
     model: 'multi-market',
@@ -67,7 +67,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'anjouan',
     name: 'Anjouan (Comoros)',
-    flag: '🇰🇲',
+    code: 'KM',
     market: 'offshore',
     tier: 'Offshore',
     model: 'multi-market',
@@ -114,7 +114,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'kahnawake',
     name: 'Kahnawà:ke',
-    flag: '🇨🇦',
+    code: 'KW',
     market: 'offshore',
     tier: 'Offshore',
     model: 'multi-market',
@@ -163,7 +163,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'tobique',
     name: 'Tobique',
-    flag: '🇨🇦',
+    code: 'TB',
     market: 'offshore',
     tier: 'Offshore',
     model: 'multi-market',
@@ -211,7 +211,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'malta',
     name: 'Malta',
-    flag: '🇲🇹',
+    code: 'MT',
     market: 'eu-hubs',
     tier: 'Tier 1',
     model: 'multi-market',
@@ -260,7 +260,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'isle-of-man',
     name: 'Isle of Man',
-    flag: '🇮🇲',
+    code: 'IM',
     market: 'eu-hubs',
     tier: 'Tier 1',
     model: 'multi-market',
@@ -309,7 +309,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'gibraltar',
     name: 'Gibraltar',
-    flag: '🇬🇮',
+    code: 'GI',
     market: 'eu-hubs',
     tier: 'Tier 1',
     model: 'multi-market',
@@ -360,7 +360,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'united-kingdom',
     name: 'United Kingdom (Great Britain)',
-    flag: '🇬🇧',
+    code: 'GB',
     market: 'europe-national',
     tier: 'National',
     model: 'domestic',
@@ -408,7 +408,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'sweden',
     name: 'Sweden',
-    flag: '🇸🇪',
+    code: 'SE',
     market: 'europe-national',
     tier: 'National',
     model: 'domestic',
@@ -455,7 +455,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'germany',
     name: 'Germany',
-    flag: '🇩🇪',
+    code: 'DE',
     market: 'europe-national',
     tier: 'National',
     model: 'domestic',
@@ -503,7 +503,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'netherlands',
     name: 'Netherlands',
-    flag: '🇳🇱',
+    code: 'NL',
     market: 'europe-national',
     tier: 'National',
     model: 'domestic',
@@ -545,7 +545,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'estonia',
     name: 'Estonia',
-    flag: '🇪🇪',
+    code: 'EE',
     market: 'europe-national',
     tier: 'National',
     model: 'domestic',
@@ -592,7 +592,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'ukraine',
     name: 'Ukraine',
-    flag: '🇺🇦',
+    code: 'UA',
     market: 'europe-national',
     tier: 'National',
     model: 'domestic',
@@ -640,7 +640,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'ontario',
     name: 'Ontario (Canada)',
-    flag: '🇨🇦',
+    code: 'ON',
     market: 'americas',
     tier: 'National',
     model: 'domestic',
@@ -686,7 +686,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'new-jersey',
     name: 'New Jersey (USA)',
-    flag: '🇺🇸',
+    code: 'NJ',
     market: 'americas',
     tier: 'National',
     model: 'domestic',
@@ -732,7 +732,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'brazil',
     name: 'Brazil',
-    flag: '🇧🇷',
+    code: 'BR',
     market: 'americas',
     tier: 'National',
     model: 'domestic',
@@ -777,7 +777,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'philippines',
     name: 'Philippines',
-    flag: '🇵🇭',
+    code: 'PH',
     market: 'asia-me',
     tier: 'National',
     model: 'domestic',
@@ -818,7 +818,7 @@ export const jurisdictions: Jurisdiction[] = [
   {
     slug: 'uae',
     name: 'United Arab Emirates',
-    flag: '🇦🇪',
+    code: 'AE',
     market: 'asia-me',
     tier: 'National',
     model: 'domestic',

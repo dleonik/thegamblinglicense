@@ -4,7 +4,7 @@ import { jurisdictions } from '../data/jurisdictions';
 const data = jurisdictions.map((j) => ({
   slug: j.slug,
   name: j.name,
-  flag: j.flag,
+  code: j.code,
   market: j.market,
   tier: j.tier,
   status: j.status,
@@ -16,11 +16,12 @@ const data = jurisdictions.map((j) => ({
 }));
 ---
 <div class="finder" id="finder">
-  <div class="eyebrow">Licence finder</div>
-  <h2>Which licence fits your project?</h2>
-  <p style="color:#c8d6cf;max-width:680px;margin:0">Four questions, an instant shortlist. It is a starting point — the right answer also depends on ownership, banking and product details we review in a consultation.</p>
-  <div class="q">
-    <label>Where are your players?
+  <div class="section-head" style="margin-bottom:0">
+    <h2>Find the licence that fits your project.</h2>
+    <p>Four answers give a shortlist of three. Ownership, banking and product details change the answer, so we check those in the consultation.</p>
+  </div>
+  <div class="finder-q">
+    <label class="field">Where are your players?
       <select name="target">
         <option value="international">International (no single country)</option>
         <option value="uk">United Kingdom</option>
@@ -30,20 +31,20 @@ const data = jurisdictions.map((j) => ({
         <option value="asia-me">Asia / Middle East</option>
       </select>
     </label>
-    <label>Business type
+    <label class="field">Business type
       <select name="type">
         <option value="b2c">B2C operator</option>
         <option value="b2b">B2B supplier / platform</option>
       </select>
     </label>
-    <label>Regulator-fee budget (year 1)
+    <label class="field">Regulator-fee budget, year one
       <select name="budget">
         <option value="1">Under €50k</option>
         <option value="3">€50k – €150k</option>
         <option value="4" selected>Over €150k</option>
       </select>
     </label>
-    <label>Top priority
+    <label class="field">Top priority
       <select name="priority">
         <option value="credibility">Credibility & banking</option>
         <option value="speed">Speed to market</option>
@@ -58,7 +59,7 @@ const data = jurisdictions.map((j) => ({
 
 <script>
   type J = {
-    slug: string; name: string; flag: string; market: string; tier: string; status: string;
+    slug: string; name: string; code: string; market: string; tier: string; status: string;
     b2b: boolean; b2c: boolean; cost: number; t: [number, number] | null; timeline: string;
   };
   const root = document.getElementById('finder')!;
@@ -114,12 +115,16 @@ const data = jurisdictions.map((j) => ({
     };
     list.sort((a, b) => score(b) - score(a));
     const top = [...pinned, ...list].slice(0, 3);
+    const flags: Record<string, string> = { suspended: 'Suspended', disputed: 'Disputed status', restricted: 'Restricted' };
     out.innerHTML = top.length
-      ? top.map((j) => {
-          const warn = req.includes(j.slug) ? ' · required for this market' : j.status === 'suspended' ? ' ⚠ suspended' : j.status === 'disputed' ? ' ⚠ disputed status' : j.status === 'restricted' ? ' ⚠ restricted' : '';
-          return `<a href="/jurisdictions/${j.slug}/"><strong>${j.flag} ${j.name}</strong><div class="why">${j.tier} · ${j.t ? `${j.t[0]}–${j.t[1]} months` : 'timeline n/a'}${warn}</div></a>`;
+      ? top.map((j, i) => {
+          const note = req.includes(j.slug)
+            ? '<span class="rank">Required for this market</span>'
+            : flags[j.status] ? `<span class="warn">${flags[j.status]}</span>` : `<span class="rank">Option ${i + 1}</span>`;
+          const time = j.t ? `${j.t[0]}–${j.t[1]} months` : 'timeline n/a';
+          return `<a href="/jurisdictions/${j.slug}/">${note}<strong><span class="cc">${j.code}</span>${j.name}</strong><span class="why">${j.tier} · ${time}</span></a>`;
         }).join('')
-      : '<div class="why">No good match in our current guides — ask us directly.</div>';
+      : '<p class="why">No good match in our current guides. Ask us directly.</p>';
     note.textContent = (overBudget && !pinned.length ? 'No option fits this budget; showing the closest matches. ' : '') + notes[target];
   }
   root.querySelectorAll('select').forEach((s) => s.addEventListener('change', render));

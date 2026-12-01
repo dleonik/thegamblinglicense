@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
 import { jurisdictions, statusLabel, confidenceLabel, headlineFee, taxShort } from '../../data/jurisdictions';
 import { marketById } from '../../data/markets';
 import type { Jurisdiction } from '../../data/types';
@@ -14,6 +15,9 @@ const { j } = Astro.props;
 const market = marketById[j.market];
 const related = jurisdictions.filter((x) => x.market === j.market && x.slug !== j.slug);
 const calloutClass = j.status === 'suspended' ? 'callout bad' : j.status === 'open' ? 'callout' : 'callout warn';
+const calloutIcon = j.status === 'open' ? 'info' : 'alert';
+const fee = headlineFee(j);
+const shortName = j.name.replace(/ \(.*\)/, '');
 const verified = new Date(j.lastVerified).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const reqRows: [string, string][] = [
   ['Legal entity & presence', j.requirements.entity],
@@ -34,63 +38,72 @@ const jsonLd = {
 <Base title={`${j.name} gambling licence — requirements, fees, timeline`} description={`${j.name} online gambling licence from ${j.regulator.name}: licence types, regulator fees, gaming tax, timeline, and requirements for entity, key persons, AML and technical compliance.`}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
   <section class="page-head">
-    <div class="container">
-      <div class="breadcrumbs"><a href="/">Home</a> / <a href="/jurisdictions/">Jurisdictions</a> / <a href={`/markets/${market.id}/`}>{market.short}</a> / {j.name}</div>
-      <div class="meta" style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
-        <span class={`badge status-${j.status}`}>{statusLabel[j.status]}</span>
-        <span class="badge tier">{j.tier}</span>
-        <span class="badge">{j.model === 'multi-market' ? 'Multi-market licence' : 'Domestic players only'}</span>
-        <span class={`badge conf-${j.confidence}`}>{confidenceLabel[j.confidence]}</span>
+    <div class="wrap" data-enter>
+      <div class="breadcrumbs"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/jurisdictions/">Jurisdictions</a> <span aria-hidden="true">/</span> <a href={`/markets/${market.id}/`}>{market.short}</a> <span aria-hidden="true">/</span> {j.name}</div>
+      <div class="j-title">
+        <span class="cc cc-lg">{j.code}</span>
+        <div class="meta">
+          <span class={`badge status-${j.status}`}>{statusLabel[j.status]}</span>
+          <span class="badge">{j.tier}</span>
+          <span class="badge">{j.model === 'multi-market' ? 'Multi-market licence' : 'Domestic players only'}</span>
+          <span class={`badge conf-${j.confidence}`}>{confidenceLabel[j.confidence]}</span>
+        </div>
       </div>
-      <h1><span aria-hidden="true">{j.flag}</span> {j.name} gambling licence</h1>
+      <h1>{j.name} gambling licence</h1>
       <p class="lead">{j.summary}</p>
       <div class="facts">
         <div class="fact"><span>Regulator</span><strong>{j.regulator.abbr ?? j.regulator.name}</strong></div>
-        <div class="fact"><span>{headlineFee(j).label}</span><strong>{headlineFee(j).value}</strong></div>
+        <div class="fact"><span>{fee.label}</span><strong>{fee.value}</strong></div>
         <div class="fact"><span>Gaming tax</span><strong>{taxShort(j)}</strong></div>
-        <div class="fact"><span>Timeline</span><strong>{j.timelineMonths ? `${j.timelineMonths[0]}–${j.timelineMonths[1]} months` : 'n/a'}</strong></div>
+        <div class="fact"><span>Typical timeline</span><strong>{j.timelineMonths ? `${j.timelineMonths[0]}–${j.timelineMonths[1]} months` : 'n/a'}</strong></div>
       </div>
     </div>
   </section>
 
-  <section class="section tight">
-    <div class="container j-layout">
+  <section class="section">
+    <div class="wrap j-layout">
       <article>
-        {j.statusNote && <div class={calloutClass}><strong>Current status: {statusLabel[j.status]}.</strong> {j.statusNote}</div>}
+        {j.statusNote && (
+          <div class={calloutClass} role="note">
+            <Icon name={calloutIcon} />
+            <p><strong>Current status: {statusLabel[j.status]}.</strong> {j.statusNote}</p>
+          </div>
+        )}
 
-        <div class="j-section" style="margin-top:12px">
-          <h2>Regulator & legal framework</h2>
-          <p><strong>{j.regulator.name}</strong>{j.regulator.abbr && ` (${j.regulator.abbr})`} — <a href={j.regulator.url} rel="noopener" target="_blank">official website ↗</a></p>
+        <div class="j-section">
+          <h2>Regulator and legal framework</h2>
+          <p><strong>{j.regulator.name}</strong>{j.regulator.abbr && ` (${j.regulator.abbr})`}</p>
           <p class="muted">Legal basis: {j.law}</p>
+          <a href={j.regulator.url} rel="noopener" target="_blank" class="link">Official website <Icon name="external" /></a>
         </div>
 
         <div class="j-section">
           <h2>Licence types</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Licence</th><th>Scope</th></tr></thead>
+              <thead><tr><th scope="col">Licence</th><th scope="col">Scope</th></tr></thead>
               <tbody>{j.licences.map((l) => <tr><td><strong>{l.name}</strong></td><td>{l.scope}</td></tr>)}</tbody>
             </table>
           </div>
         </div>
 
         <div class="j-section">
-          <h2>Regulator fees & tax</h2>
+          <h2>Regulator fees and tax</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Item</th><th>Amount</th><th>Notes</th></tr></thead>
+              <thead><tr><th scope="col">Item</th><th scope="col">Amount</th><th scope="col">Notes</th></tr></thead>
               <tbody>
-                {j.fees.map((f) => <tr><td>{f.label}</td><td class="nowrap"><strong>{f.value}</strong></td><td class="small muted">{f.note ?? ''}</td></tr>)}
+                {j.fees.map((f) => <tr><td>{f.label}</td><td class="nowrap"><strong>{f.value}</strong></td><td class="muted">{f.note ?? ''}</td></tr>)}
                 <tr><td>Gaming tax</td><td colspan="2">{j.tax}</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="small muted" style="margin-top:10px">Regulator fees only. Company formation, local staff, audits, certification and professional fees are additional — ask us for an all-in year-one estimate.</p>
+          <p class="small muted" style="margin-top:var(--s-3)">Regulator fees only. Company formation, local staff, audits, certification and professional fees come on top. Ask us for an all-in year-one estimate.</p>
         </div>
 
         <div class="j-section">
           <h2>Requirements</h2>
-          <p class="small muted">Summary of the main requirements as described by the sources below. Requirements and timelines are indicative and are confirmed for your case during the application.</p>
+          <p class="muted">The main requirements as the sources below describe them. They are indicative and confirmed for your case during the application.</p>
           <dl class="req-list">
             {reqRows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
@@ -102,57 +115,57 @@ const jsonLd = {
         </div>
 
         <div class="j-section">
-          <h2>Which players can you serve?</h2>
+          <h2>Which players you can serve</h2>
           <p>{j.marketAccess}</p>
         </div>
 
         <div class="j-section">
-          <h2>Pros & cons</h2>
+          <h2>Advantages and drawbacks</h2>
           <div class="pros-cons">
-            <div class="card"><h3>Advantages</h3><ul>{j.pros.map((p) => <li>{p}</li>)}</ul></div>
-            <div class="card"><h3>Drawbacks</h3><ul>{j.cons.map((c) => <li>{c}</li>)}</ul></div>
+            <div class="card pro"><h3>Advantages</h3><ul>{j.pros.map((p) => <li><Icon name="check" />{p}</li>)}</ul></div>
+            <div class="card con"><h3>Drawbacks</h3><ul>{j.cons.map((c) => <li><Icon name="minus" />{c}</li>)}</ul></div>
           </div>
-          <p style="margin-top:16px"><strong>Best for:</strong> {j.bestFor}</p>
+          <p style="margin-top:var(--s-5)"><strong>Best for:</strong> {j.bestFor}</p>
         </div>
 
         <div class="j-section">
           <h2>Sources</h2>
           <ul class="sources">
-            {j.sources.map((s) => <li><a href={s.url} rel="noopener nofollow" target="_blank">{s.title}</a>{s.official && <span class="badge conf-regulator" style="margin-left:6px">official</span>}</li>)}
+            {j.sources.map((s) => <li><a href={s.url} rel="noopener nofollow" target="_blank">{s.title}</a>{s.official && <span class="badge conf-regulator">Official</span>}</li>)}
           </ul>
         </div>
 
-        <p class="disclaimer">Last reviewed: {verified}. This page summarises public information and is not legal advice. Fees and rules change; always confirm against the regulator’s current publications before applying. See our <a href="/disclaimer/">disclaimer</a>.</p>
+        <p class="disclaimer">Last reviewed {verified}. This page summarises public information and is not legal advice. Fees and rules change; confirm them against the regulator’s current publications before applying. See the <a href="/disclaimer/">disclaimer</a>.</p>
       </article>
 
       <aside>
         <div class="card">
-          <h3>Apply for a {j.name.replace(/ \(.*\)/, '')} licence</h3>
-          <p class="small muted">We prepare the corporate set-up, application pack and regulator correspondence, and give you an all-in cost estimate before you commit.</p>
-          <a href={`/contact/?jurisdiction=${j.slug}`} class="btn btn-primary" style="width:100%;justify-content:center">Get a quote</a>
+          <h3>Apply for a {shortName} licence</h3>
+          <p class="small" style="margin-bottom:var(--s-5)">We prepare the corporate set-up, the application pack and the regulator correspondence, and give you an all-in cost estimate before you commit.</p>
+          <a href={`/contact/?jurisdiction=${j.slug}`} class="btn btn-primary" style="width:100%">Get a quote <Icon name="arrow-right" /></a>
+        </div>
+        <div class="card">
+          <h3 style="font-size:16px">At a glance</h3>
+          <ul class="kv">
+            <li><span>B2C licence</span><span>{j.b2c ? 'Yes' : 'Not covered here'}</span></li>
+            <li><span>B2B licence</span><span>{j.b2b ? 'Yes' : 'Not covered here'}</span></li>
+            <li><span>Market</span><span>{market.short}</span></li>
+            <li><span>Reviewed</span><span>{verified}</span></li>
+          </ul>
         </div>
         {related.length > 0 && (
           <div class="card">
-            <h3 style="font-size:1rem">Also in {market.short}</h3>
-            <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">
-              {related.map((r) => <li><a href={`/jurisdictions/${r.slug}/`}>{r.flag} {r.name}</a> <span class={`badge status-${r.status}`}>{statusLabel[r.status]}</span></li>)}
+            <h3 style="font-size:16px">Also in {market.short}</h3>
+            <ul class="side-list">
+              {related.map((r) => <li><a href={`/jurisdictions/${r.slug}/`}><span><span class="cc">{r.code}</span>{r.name}</span><span class={`status status-${r.status}`}>{statusLabel[r.status]}</span></a></li>)}
             </ul>
           </div>
         )}
-        <div class="card">
-          <h3 style="font-size:1rem">At a glance</h3>
-          <ul class="small" style="padding-left:1.1em;margin:0">
-            <li>B2C licence: {j.b2c ? 'yes' : 'not covered here'}</li>
-            <li>B2B licence: {j.b2b ? 'yes' : 'not covered here'}</li>
-            <li>Market: {market.short}</li>
-            <li>Checked: {verified}</li>
-          </ul>
-        </div>
       </aside>
     </div>
   </section>
 
-  <section class="section">
-    <div class="container"><CtaBand title={`Considering ${j.name.replace(/ \(.*\)/, '')}?`} jurisdiction={j.slug} /></div>
+  <section class="section flush-top">
+    <div class="wrap"><CtaBand title={`Considering ${shortName}?`} jurisdiction={j.slug} /></div>
   </section>
 </Base>
