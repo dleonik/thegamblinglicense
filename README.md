@@ -25,18 +25,19 @@ To add a jurisdiction, add an object to `jurisdictions.ts`; its page, table row,
 ## Deployment (Cloudflare Workers)
 
 The site is served as static assets by a Cloudflare Worker (`wrangler.jsonc`, no Worker script).
-CI/CD is in `.github/workflows/deploy.yml`:
+`wrangler.jsonc` has `build.command`, so every `wrangler deploy` builds the site first.
 
-| Event | What runs |
-|---|---|
-| Pull request | Build, `wrangler deploy --dry-run`, preview version with alias `pr-<number>` |
-| Push to `main` | Build, then `wrangler deploy` to production |
-| Manual (`workflow_dispatch`) | Same as push to `main` |
+**Deploys: Cloudflare Workers Builds.** The GitHub repository is connected to the Worker in the
+Cloudflare dashboard; each push to `main` is built and deployed by Cloudflare (deploy command
+`npx wrangler deploy`, no separate build command needed).
 
-Required GitHub repository secrets (Settings → Secrets and variables → Actions):
+**CI: GitHub Actions** (`.github/workflows/deploy.yml`) runs `npm ci` and `wrangler deploy --dry-run`
+on every push and pull request.
 
-- `CLOUDFLARE_API_TOKEN` — API token created from the **Edit Cloudflare Workers** template
-- `CLOUDFLARE_ACCOUNT_ID` — shown on the Workers & Pages overview in the Cloudflare dashboard
+Switching deploys to GitHub Actions instead: disconnect Workers Builds, add repository secrets
+`CLOUDFLARE_API_TOKEN` (token from the **Edit Cloudflare Workers** template) and
+`CLOUDFLARE_ACCOUNT_ID`, and set the repository variable `DEPLOY_VIA_GITHUB=true`. The workflow
+then deploys `main` and uploads `pr-<number>` preview versions for pull requests.
 
 Manual deploy from a machine logged in with `npx wrangler login`:
 

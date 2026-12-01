@@ -2,6 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "thegamblinglicense",
   "compatibility_date": "2026-12-01",
+  // Every `wrangler deploy` / `versions upload` / `dev` builds the site first, so deploys work
+  // the same in Cloudflare Workers Builds, GitHub Actions and locally.
+  "build": { "command": "npm run build" },
   // Static site only: Workers serves the Astro build output, no Worker script needed.
   "assets": {
     "directory": "./dist",
