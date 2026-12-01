@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { jurisdictions, statusLabel, headlineFee, taxShort } from '../../data/jurisdictions';
+import { markets, marketById } from '../../data/markets';
+import { site } from '../../data/site';
+
+const costLabel = ['', 'Low', 'Medium', 'High', 'Very high'];
+---
+<Base title="Compare gambling licence jurisdictions" description="Side-by-side comparison of 18 online gambling licence jurisdictions: regulators, fees, gaming tax, timelines and local requirements, grouped by market.">
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumbs"><a href="/">Home</a> / Jurisdictions</div>
+      <h1>Compare gambling licence jurisdictions</h1>
+      <p class="lead">Regulator, licence model, headline fees, gaming tax and typical timeline for {jurisdictions.length} jurisdictions. Filter by market, model or status, then open a jurisdiction for its full requirements.</p>
+      <p class="small muted">Figures last reviewed {site.researchDate}. Regulator fees only — professional, incorporation and staffing costs are extra.</p>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <form class="filters" id="filters" onsubmit="return false">
+        <label>Market
+          <select name="market">
+            <option value="">All markets</option>
+            {markets.map((m) => <option value={m.id}>{m.short}</option>)}
+          </select>
+        </label>
+        <label>Licence model
+          <select name="model">
+            <option value="">Any</option>
+            <option value="multi-market">Multi-market</option>
+            <option value="domestic">Domestic only</option>
+          </select>
+        </label>
+        <label>Business type
+          <select name="b2b">
+            <option value="">B2C or B2B</option>
+            <option value="b2b">Offers B2B licence</option>
+          </select>
+        </label>
+        <label>Status
+          <select name="status">
+            <option value="">Any status</option>
+            <option value="open">Open only</option>
+          </select>
+        </label>
+        <label>Search
+          <input type="search" name="q" placeholder="e.g. Malta, MGA" />
+        </label>
+        <span class="count" id="count"></span>
+      </form>
+
+      <div class="table-wrap">
+        <table id="jtable">
+          <thead>
+            <tr>
+              <th>Jurisdiction</th>
+              <th>Regulator</th>
+              <th>Market / model</th>
+              <th>Status</th>
+              <th>Headline fee</th>
+              <th>Gaming tax</th>
+              <th>Timeline</th>
+              <th>Cost level</th>
+            </tr>
+          </thead>
+          <tbody>
+            {jurisdictions.map((j) => {
+              const fee = headlineFee(j);
+              return (
+                <tr data-market={j.market} data-model={j.model} data-b2b={j.b2b ? 'b2b' : ''} data-status={j.status}
+                    data-q={`${j.name} ${j.regulator.name} ${j.regulator.abbr ?? ''}`.toLowerCase()}>
+                  <td class="name"><a href={`/jurisdictions/${j.slug}/`}>{j.flag} {j.name}</a></td>
+                  <td>{j.regulator.abbr ?? j.regulator.name}</td>
+                  <td>{marketById[j.market].short}<br /><span class="small muted">{j.model === 'multi-market' ? 'Multi-market' : 'Domestic only'}</span></td>
+                  <td><span class={`badge status-${j.status}`}>{statusLabel[j.status]}</span></td>
+                  <td>{fee.value}<br /><span class="small muted">{fee.label}</span></td>
+                  <td class="small">{taxShort(j)}</td>
+                  <td class="small">{j.timelineMonths ? `${j.timelineMonths[0]}–${j.timelineMonths[1]} months` : 'n/a'}</td>
+                  <td>{costLabel[j.costLevel]}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="margin-top:12px">Timelines are typical ranges from a complete application and are not guaranteed by regulators. “Cost level” is our indicative grouping of regulator fees and taxes.</p>
+    </div>
+  </section>
+
+  {markets.map((m) => {
+    const items = jurisdictions.filter((j) => j.market === m.id);
+    return (
+      <section class="section tight">
+        <div class="container">
+          <h2 style="font-size:1.5rem"><a href={`/markets/${m.id}/`} style="text-decoration:none">{m.name}</a></h2>
+          <p class="muted" style="max-width:820px">{m.logic}</p>
+          <div class="grid grid-4">
+            {items.map((j) => (
+              <a href={`/jurisdictions/${j.slug}/`} class="card" style="padding:18px">
+                <strong>{j.flag} {j.name}</strong>
+                <div class="small muted">{j.regulator.abbr ?? j.regulator.name}</div>
+                <div class="meta"><span class={`badge status-${j.status}`}>{statusLabel[j.status]}</span></div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="section">
+    <div class="container"><CtaBand /></div>
+  </section>
+
+  <script>
+    const form = document.getElementById('filters') as HTMLFormElement;
+    const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('#jtable tbody tr'));
+    const count = document.getElementById('count')!;
+    function apply() {
+      const fd = new FormData(form);
+      const market = fd.get('market'), model = fd.get('model'), b2b = fd.get('b2b'), status = fd.get('status');
+      const q = String(fd.get('q') || '').trim().toLowerCase();
+      let n = 0;
+      rows.forEach((r) => {
+        const ok = (!market || r.dataset.market === market) && (!model || r.dataset.model === model) &&
+          (!b2b || r.dataset.b2b === b2b) && (!status || r.dataset.status === status) && (!q || r.dataset.q!.includes(q));
+        r.hidden = !ok;
+        if (ok) n++;
+      });
+      count.textContent = `${n} of ${rows.length} jurisdictions`;
+    }
+    form.addEventListener('input', apply);
+    const pre = new URLSearchParams(location.search).get('market');
+    if (pre) (form.elements.namedItem('market') as HTMLSelectElement).value = pre;
+    apply();
+  </script>
+</Base>

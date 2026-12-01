@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { licenceTypes } from '../data/licenceTypes';
+import { jurisdictions } from '../data/jurisdictions';
+
+const matrix = jurisdictions.map((j) => ({ j, b2c: j.b2c, b2b: j.b2b, multi: j.model === 'multi-market' }));
+---
+<Base title="Types of gambling licences explained" description="B2C and B2B licences, multi-market vs domestic licences, sub-licences, white labels, key-person and vertical licences — what each one allows and who needs it.">
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumbs"><a href="/">Home</a> / Licence types</div>
+      <h1>Types of gambling licences</h1>
+      <p class="lead">Before choosing a country, choose the kind of licence. Who you serve (players or operators), where your players are, and how much control you need over the licence all change the answer.</p>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container" style="display:grid;gap:20px">
+      {licenceTypes.map((t) => (
+        <div class="card" id={t.id}>
+          <h2 style="font-size:1.5rem">{t.name}</h2>
+          <div class="grid grid-2" style="gap:24px">
+            <div>
+              <p><strong>Who needs it:</strong> {t.who}</p>
+              <p style="margin:0">{t.what}</p>
+            </div>
+            <div>
+              <p style="margin-bottom:6px"><strong>Examples</strong></p>
+              <div class="meta" style="margin:0 0 12px">{t.examples.map((e) => <span class="badge">{e}</span>)}</div>
+              <p class="small muted" style="margin:0">{t.notes}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <h2>Which jurisdictions offer what</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Jurisdiction</th><th>B2C operator</th><th>B2B supplier</th><th>Licence model</th></tr></thead>
+          <tbody>
+            {matrix.map(({ j, b2c, b2b, multi }) => (
+              <tr>
+                <td class="name"><a href={`/jurisdictions/${j.slug}/`}>{j.flag} {j.name}</a></td>
+                <td>{b2c ? '✓' : <span class="small muted">not covered here</span>}</td>
+                <td>{b2b ? '✓' : <span class="small muted">not covered here</span>}</td>
+                <td>{multi ? 'Multi-market' : 'Domestic only'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section"><div class="container"><CtaBand /></div></section>
+</Base>

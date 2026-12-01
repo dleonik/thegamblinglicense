@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import { site, nav } from '../data/site';
+import { markets } from '../data/markets';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const fullTitle = title === site.name ? `${site.name} — ${site.tagline}` : `${title} | ${site.name}`;
+const canonical = new URL(path, Astro.site).toString();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a href="/" class="logo"><img src="/favicon.svg" alt="" />{site.name}</a>
+        <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">☰</button>
+        <nav class="nav" id="main-nav">
+          {nav.map((item) => (
+            <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+          ))}
+        </nav>
+        <a href="/contact/" class="btn btn-primary btn-sm header-cta">Free consultation</a>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="cols">
+          <div>
+            <a href="/" class="logo" style="color:#fff"><img src="/favicon.svg" alt="" />{site.name}</a>
+            <p style="margin-top:12px">{site.tagline} Licence strategy, applications and ongoing compliance for online casino, betting and B2B gaming companies.</p>
+            <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          </div>
+          <div>
+            <h4>Markets</h4>
+            <ul>{markets.map((m) => <li><a href={`/markets/${m.id}/`}>{m.short}</a></li>)}</ul>
+          </div>
+          <div>
+            <h4>Guides</h4>
+            <ul>
+              <li><a href="/jurisdictions/">Compare jurisdictions</a></li>
+              <li><a href="/licence-types/">Licence types</a></li>
+              <li><a href="/regulators/">Regulators</a></li>
+              <li><a href="/how-it-works/">How it works</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Company</h4>
+            <ul>
+              <li><a href="/contact/">Contact</a></li>
+              <li><a href="/disclaimer/">Disclaimer</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          {site.companyLegal && <p>{site.companyLegal}{site.address && ` · ${site.address}`}</p>}
+          <p>
+            {site.name} is a consultancy, not a regulator, and does not operate gambling services. Information on this site is general,
+            was last reviewed on {site.researchDate} and is not legal advice. 18+ · Gamble responsibly.
+          </p>
+          <p>© {new Date().getFullYear()} {site.name}</p>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const btn = document.querySelector('.menu-toggle');
+      const nav = document.getElementById('main-nav');
+      btn?.addEventListener('click', () => {
+        const open = nav?.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(!!open));
+      });
+    </script>
+  </body>
+</html>

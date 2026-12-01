@@ -1,0 +1,127 @@
+---
+import { jurisdictions } from '../data/jurisdictions';
+
+const data = jurisdictions.map((j) => ({
+  slug: j.slug,
+  name: j.name,
+  flag: j.flag,
+  market: j.market,
+  tier: j.tier,
+  status: j.status,
+  b2b: j.b2b,
+  b2c: j.b2c,
+  cost: j.costLevel,
+  t: j.timelineMonths,
+  timeline: j.timeline,
+}));
+---
+<div class="finder" id="finder">
+  <div class="eyebrow">Licence finder</div>
+  <h2>Which licence fits your project?</h2>
+  <p style="color:#c8d6cf;max-width:680px;margin:0">Four questions, an instant shortlist. It is a starting point — the right answer also depends on ownership, banking and product details we review in a consultation.</p>
+  <div class="q">
+    <label>Where are your players?
+      <select name="target">
+        <option value="international">International (no single country)</option>
+        <option value="uk">United Kingdom</option>
+        <option value="eu">Specific EU / European countries</option>
+        <option value="north-america">USA / Canada</option>
+        <option value="latam">Latin America</option>
+        <option value="asia-me">Asia / Middle East</option>
+      </select>
+    </label>
+    <label>Business type
+      <select name="type">
+        <option value="b2c">B2C operator</option>
+        <option value="b2b">B2B supplier / platform</option>
+      </select>
+    </label>
+    <label>Regulator-fee budget (year 1)
+      <select name="budget">
+        <option value="1">Under €50k</option>
+        <option value="3">€50k – €150k</option>
+        <option value="4" selected>Over €150k</option>
+      </select>
+    </label>
+    <label>Top priority
+      <select name="priority">
+        <option value="credibility">Credibility & banking</option>
+        <option value="speed">Speed to market</option>
+        <option value="cost">Lowest cost</option>
+      </select>
+    </label>
+  </div>
+  <div class="finder-results" aria-live="polite"></div>
+  <p class="finder-note"></p>
+  <script type="application/json" id="finder-data" set:html={JSON.stringify(data)} />
+</div>
+
+<script>
+  type J = {
+    slug: string; name: string; flag: string; market: string; tier: string; status: string;
+    b2b: boolean; b2c: boolean; cost: number; t: [number, number] | null; timeline: string;
+  };
+  const root = document.getElementById('finder')!;
+  const data: J[] = JSON.parse(document.getElementById('finder-data')!.textContent || '[]');
+  const out = root.querySelector('.finder-results')!;
+  const note = root.querySelector('.finder-note')!;
+  const get = (n: string) => (root.querySelector(`[name="${n}"]`) as HTMLSelectElement).value;
+
+  const targets: Record<string, (j: J) => boolean> = {
+    international: (j) => j.market === 'offshore' || j.market === 'eu-hubs',
+    uk: (j) => j.slug === 'united-kingdom' || j.slug === 'gibraltar' || j.slug === 'isle-of-man' || j.slug === 'malta',
+    eu: (j) => j.market === 'europe-national' || j.slug === 'malta',
+    'north-america': (j) => j.slug === 'ontario' || j.slug === 'new-jersey',
+    latam: (j) => j.slug === 'brazil' || j.market === 'offshore',
+    'asia-me': (j) => j.market === 'asia-me' || j.market === 'offshore',
+  };
+  const notes: Record<string, string> = {
+    international: 'Offshore and hub licences cover countries without their own licensing regime only.',
+    uk: 'Serving players in Great Britain always requires a UK Gambling Commission licence; hub licences are complementary.',
+    eu: 'Most EU countries require their own national licence. Malta is a common base licence for groups.',
+    'north-america': 'Each US state and Canadian province is licensed separately.',
+    latam: 'Brazil’s federal regime is currently suspended. Several Latin American countries have their own regimes — ask us about specific countries.',
+    'asia-me': 'Most Asian markets are closed or domestic-only. Offshore licences do not make play lawful where local law prohibits it.',
+  };
+  // Our assessment of how widely banks, PSPs and suppliers accept each licence (0–5).
+  const recognition: Record<string, number> = { curacao: 3, kahnawake: 3, tobique: 2, anjouan: 0 };
+  const tierScore: Record<string, number> = { 'Tier 1': 5, National: 5, 'Tier 2': 4, Offshore: 3 };
+  const rec = (j: J) => recognition[j.slug] ?? tierScore[j.tier];
+  // Licences that are legally required for a target market are always listed first.
+  const required: Record<string, string[]> = { uk: ['united-kingdom'] };
+
+  function render() {
+    const target = get('target'), type = get('type'), budget = Number(get('budget')), priority = get('priority');
+    const req = required[target] ?? [];
+    let list = data.filter(targets[target]).filter((j) => (type === 'b2b' ? j.b2b : j.b2c));
+    const pinned = list.filter((j) => req.includes(j.slug));
+    list = list.filter((j) => !req.includes(j.slug));
+    const affordable = list.filter((j) => j.cost <= budget);
+    const overBudget = affordable.length === 0 && list.length > 0;
+    if (!overBudget) list = affordable;
+
+    const score = (j: J) => {
+      let s = 0;
+      if (priority === 'credibility') s += rec(j) * 10 - j.cost;
+      if (priority === 'speed') s += (j.t ? 20 - j.t[0] * 2 : -10) + rec(j);
+      if (priority === 'cost') s += (5 - j.cost) * 10 + rec(j);
+      if (j.status === 'open') s += 6;
+      if (j.status === 'selective') s += 2;
+      if (j.status === 'disputed') s -= 25;
+      if (j.status === 'restricted') s -= 15;
+      if (j.status === 'suspended') s -= 40;
+      return s;
+    };
+    list.sort((a, b) => score(b) - score(a));
+    const top = [...pinned, ...list].slice(0, 3);
+    out.innerHTML = top.length
+      ? top.map((j) => {
+          const warn = req.includes(j.slug) ? ' · required for this market' : j.status === 'suspended' ? ' ⚠ suspended' : j.status === 'disputed' ? ' ⚠ disputed status' : j.status === 'restricted' ? ' ⚠ restricted' : '';
+          return `<a href="/jurisdictions/${j.slug}/"><strong>${j.flag} ${j.name}</strong><div class="why">${j.tier} · ${j.t ? `${j.t[0]}–${j.t[1]} months` : 'timeline n/a'}${warn}</div></a>`;
+        }).join('')
+      : '<div class="why">No good match in our current guides — ask us directly.</div>';
+    note.textContent = (overBudget && !pinned.length ? 'No option fits this budget; showing the closest matches. ' : '') + notes[target];
+  }
+  root.querySelectorAll('select').forEach((s) => s.addEventListener('change', render));
+  render();
+</script>

@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import JurisdictionCard from '../../components/JurisdictionCard.astro';
+import { markets } from '../../data/markets';
+import { jurisdictions, headlineFee } from '../../data/jurisdictions';
+import type { Market } from '../../data/types';
+
+export function getStaticPaths() {
+  return markets.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+interface Props { m: Market }
+const { m } = Astro.props;
+const items = jurisdictions.filter((j) => j.market === m.id);
+---
+<Base title={`${m.name} — gambling licences`} description={`${m.name}: regulators, licence types, fees and requirements compared. ${m.intro}`}>
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumbs"><a href="/">Home</a> / <a href="/markets/">Markets</a> / {m.short}</div>
+      <h1>{m.name}</h1>
+      <p class="lead">{m.intro}</p>
+      <div class="callout" style="max-width:860px"><strong>How to use these licences:</strong> {m.logic}</div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <h2>Requirements compared</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Jurisdiction</th><th>Headline fee</th><th>Tax</th><th>Entity & presence</th><th>Key persons</th><th>Technical</th></tr>
+          </thead>
+          <tbody>
+            {items.map((j) => (
+              <tr>
+                <td class="name"><a href={`/jurisdictions/${j.slug}/`}>{j.flag} {j.name}</a><br /><span class="small muted">{j.regulator.abbr ?? j.regulator.name}</span></td>
+                <td class="nowrap">{headlineFee(j).value}<br /><span class="small muted">{headlineFee(j).label}</span></td>
+                <td class="small">{j.tax}</td>
+                <td class="small">{j.requirements.entity}</td>
+                <td class="small">{j.requirements.people}</td>
+                <td class="small">{j.requirements.technical}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <h2>Jurisdictions</h2>
+      <div class="grid grid-3">{items.map((j) => <JurisdictionCard j={j} />)}</div>
+    </div>
+  </section>
+
+  <section class="section"><div class="container"><CtaBand /></div></section>
+</Base>

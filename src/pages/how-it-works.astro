@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { processSteps, services } from '../data/licenceTypes';
+
+const documents = [
+  'Corporate documents of the applicant and group structure chart',
+  'Passports, proof of address and CVs of UBOs, directors and key persons',
+  'Police / criminal record certificates and personal declarations',
+  'Source-of-funds and source-of-wealth evidence',
+  'Business plan with three-year financial projections',
+  'AML/CFT, KYC and risk-assessment policies',
+  'Responsible-gambling policy and player terms & conditions',
+  'Technical documentation: platform, game providers, RNG and system certificates',
+  'Agreements with platform, payment and hosting providers',
+];
+const risks = [
+  ['Incomplete key-person files', 'Missing documents or unclear source of wealth are the most common cause of delay.'],
+  ['Banking', 'A licence does not guarantee a bank account. We test banking and PSP appetite before you commit.'],
+  ['Regulatory change', 'Several regimes changed in 2025–2026 (Curaçao, Gibraltar, Brazil, UK duty). We check the current position before filing.'],
+  ['Target-market conflicts', 'An offshore licence does not legalise play in countries with their own regimes. We define restricted territories with you.'],
+];
+---
+<Base title="How we obtain your gambling licence" description="Our process for obtaining an online gambling licence: strategy, corporate structure, application pack, regulator Q&A, technical certification and ongoing compliance.">
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumbs"><a href="/">Home</a> / How it works</div>
+      <h1>How we obtain your licence</h1>
+      <p class="lead">One team from the first strategy call through to grant and renewal. You always know the next step, who owns it and what could slow it down.</p>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <div class="steps">
+        {processSteps.map((s) => (
+          <div class="step"><div class="dur">{s.duration}</div><h3>{s.title}</h3><p style="margin:0" class="muted">{s.text}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container grid grid-2" style="gap:48px">
+      <div>
+        <div class="eyebrow">Preparation</div>
+        <h2>What you will need</h2>
+        <p class="muted">Exact lists vary by regulator, but almost every application asks for:</p>
+        <ul>{documents.map((d) => <li style="margin-bottom:6px">{d}</li>)}</ul>
+      </div>
+      <div>
+        <div class="eyebrow">Risks</div>
+        <h2>What can slow things down</h2>
+        <div style="display:grid;gap:12px">
+          {risks.map(([t, d]) => <div class="card" style="padding:18px"><strong>{t}</strong><p class="small muted" style="margin:4px 0 0">{d}</p></div>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="eyebrow">Services</div>
+      <h2>What we do</h2>
+      <div class="grid grid-4">
+        {services.map((s) => <div class="card"><h3 style="font-size:1.05rem">{s.title}</h3><p class="small muted" style="margin:0">{s.text}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section"><div class="container"><CtaBand /></div></section>
+</Base>
